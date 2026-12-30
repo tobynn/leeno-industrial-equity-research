@@ -5,6 +5,10 @@ on:
     # 08:20 KST on weekdays. GitHub may delay scheduled runs.
     - cron: "20 23 * * 0-4"
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/disclosure-watch.yml
 
 permissions:
   contents: write
@@ -17,10 +21,12 @@ jobs:
   update-disclosure-log:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
+      - name: Test disclosure watcher
+        run: python -m unittest discover -s scripts -p 'test_watch_disclosures.py' -v
       - name: Detect new earnings disclosures
         env:
           DART_API_KEY: ${{ secrets.DART_API_KEY }}
